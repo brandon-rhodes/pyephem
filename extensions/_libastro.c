@@ -2797,6 +2797,23 @@ static PyObject* readdb(PyObject *self, PyObject *args)
      return body;
 }
 
+/* Catalog number from columns 3-7 of TLE line 1: five digits, or Alpha-5
+   where a leading letter A-Z (I and O excluded) stands for 10-33. */
+
+static long tle_catalog_number(const char *l1)
+{
+     char c = l1[2];
+     long tens;
+     if (c < 'A' || c > 'Z' || c == 'I' || c == 'O')
+          return (long) strtod(l1 + 2, 0);
+     tens = c - 'A' + 10;
+     if (c > 'I')
+          tens--;
+     if (c > 'O')
+          tens--;
+     return tens * 10000 + (long) strtod(l1 + 3, 0);
+}
+
 static PyObject* readtle(PyObject *self, PyObject *args)
 {
      int result;
@@ -2824,7 +2841,7 @@ static PyObject* readtle(PyObject *self, PyObject *args)
      Py_DECREF(stripped_name);
      if (!body)
 	  return 0;
-     catalog_number = PyLong_FromLong((long) strtod(l1+2, 0));
+     catalog_number = PyLong_FromLong(tle_catalog_number(l1));
      if (!catalog_number) {
           Py_DECREF(body);
 	  return 0;

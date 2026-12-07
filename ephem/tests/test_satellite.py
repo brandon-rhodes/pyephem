@@ -8,6 +8,14 @@ tle_lines = (
     '2 25544  51.6397 195.1243 0008906 304.8273 151.9344 15.72498628598335',
     )
 
+def tle_lines_with_catalog_field(field):
+    def fix(line):
+        body = line[:2] + field + line[7:68]
+        checksum = sum(int(c) if c.isdigit() else 1 if c == '-' else 0
+                       for c in body) % 10
+        return body + str(checksum)
+    return tle_lines[0], fix(tle_lines[1]), fix(tle_lines[2])
+
 if not hasattr(unittest.TestCase, 'assertRaisesRegex'):
     setattr(unittest.TestCase, 'assertRaisesRegex',
             unittest.TestCase.assertRaisesRegexp)
@@ -22,6 +30,24 @@ class SatelliteTests(unittest.TestCase):
         lines[1] = lines[1][:-1] + '1'
         expected = 'incorrect TLE checksum at end of line'
         self.assertRaisesRegex(ValueError, expected, ephem.readtle, *lines)
+
+    def test_catalog_number(self):
+        self.assertEqual(self.iss.catalog_number, 25544)
+
+    def test_catalog_number_alpha5(self):
+        for field, expected in [
+                ('00404', 404),
+                ('99999', 99999),
+                ('A0000', 100000),
+                ('A0404', 100404),
+                ('H9999', 179999),
+                ('J0000', 180000),
+                ('N0000', 220000),
+                ('P0000', 230000),
+                ('Z9999', 339999),
+        ]:
+            satellite = ephem.readtle(*tle_lines_with_catalog_field(field))
+            self.assertEqual(satellite.catalog_number, expected, field)
 
     def test_normal_methods(self):
         for which in ['previous', 'next']:
