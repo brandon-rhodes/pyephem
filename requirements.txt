@@ -1,2 +1,2 @@
-docutils==0.17.1
+docutils==0.23.1
 sphinx==1.7.6
