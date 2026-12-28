@@ -285,7 +285,7 @@ MoonData md[J_NMOONS])	/* fill in RA and Dec */
 	int i;
 
 	for (i = 1; i < J_NMOONS; i++) {
-	    double dra  = juprad * md[i].x;
+	    double dra  = juprad * md[i].x / cos(jupdec);
 	    double ddec = juprad * md[i].y;
 	    md[i].ra  = jupra + dra;
 	    md[i].dec = jupdec - ddec;

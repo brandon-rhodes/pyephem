@@ -160,7 +160,7 @@ MoonData md[M_NMOONS])	/* fill in RA and Dec */
 	int i;
 
 	for (i = 1; i < M_NMOONS; i++) {
-	    double dra  = mrad * md[i].x;
+	    double dra  = mrad * md[i].x / cos(mdec);
 	    double ddec = mrad * md[i].y;
 	    md[i].ra  = mra + dra;
 	    md[i].dec = mdec - ddec;

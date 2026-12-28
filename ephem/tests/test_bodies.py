@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
+import math
 import unittest
 import sys
 import warnings
@@ -318,6 +319,21 @@ class PlanetTests(unittest.TestCase):
         s = Saturn('2008/10/1')
         assert -0.07 < s.earth_tilt < -0.06
         assert -0.09 < s.sun_tilt < -0.08
+
+# The offset of a moon from its planet is measured on the sky, so the
+# difference in right ascension is larger by 1/cos(declination).
+
+class PlanetMoonTests(unittest.TestCase):
+    def test_ra_offset(self):
+        date = '2012/12/3'
+        for planet, moon in ((Jupiter(date), ephem.Callisto(date)),
+                             (Saturn(date), ephem.Titan(date))):
+            for name in 'a', 'g', '':
+                prefix = name + '_' if name else ''
+                ra = getattr(moon, prefix + 'ra') - getattr(planet, prefix + 'ra')
+                dec = getattr(planet, prefix + 'dec')
+                self.assertAlmostEqual(ra * math.cos(dec),
+                                       moon.x * planet.radius, 6)
 
 # Make sure the constellation function forces objects to determine
 # their position before using their right ascension and declination.
