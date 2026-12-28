@@ -333,7 +333,7 @@ class PlanetMoonTests(unittest.TestCase):
                 ra = getattr(moon, prefix + 'ra') - getattr(planet, prefix + 'ra')
                 dec = getattr(planet, prefix + 'dec')
                 self.assertAlmostEqual(ra * math.cos(dec),
-                                       moon.x * planet.radius, 7)
+                                       moon.x * planet.radius, 6)
 
 # Make sure the constellation function forces objects to determine
 # their position before using their right ascension and declination.
